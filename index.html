@@ -1,0 +1,68 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Telegram API Tester</title>
+  </head>
+  <body>
+    <h2>Telegram getUpdates Tester</h2>
+
+    <!-- Token input -->
+    <input id="tokenInput" placeholder="Enter Bot Token" style="width: 300px" />
+    <button onclick="setToken()">Set Token</button>
+
+    <br /><br />
+
+    <!-- Call API button -->
+    <button onclick="getUpdates()">Call getUpdates</button>
+
+    <h3>Response:</h3>
+    <pre id="output">Waiting...</pre>
+
+    <script>
+      let token = "";
+
+      // Step 1: set token from input
+      function setToken() {
+        token = document.getElementById("tokenInput").value.trim();
+
+        // update URL without reload
+        const newUrl = window.location.origin + window.location.pathname + "?token=" + encodeURIComponent(token);
+        window.history.pushState({ path: newUrl }, "", newUrl);
+
+        document.getElementById("output").innerText = "Token set!";
+      }
+
+      // Step 2: call Telegram API
+      async function getUpdates() {
+        if (!token) {
+          token = new URLSearchParams(window.location.search).get("token");
+        }
+
+        if (!token) {
+          document.getElementById("output").innerText = "Please set token first!";
+          return;
+        }
+
+        const url = `https://api.telegram.org/bot${token}/getUpdates`;
+
+        try {
+          const res = await fetch(url);
+          const data = await res.json();
+
+          document.getElementById("output").innerText = JSON.stringify(data, null, 2);
+        } catch (err) {
+          document.getElementById("output").innerText = "Error: " + err.message;
+        }
+      }
+
+      // auto-load token from URL if exists
+      window.onload = () => {
+        const urlToken = new URLSearchParams(window.location.search).get("token");
+        if (urlToken) {
+          token = urlToken;
+          document.getElementById("tokenInput").value = urlToken;
+        }
+      };
+    </script>
+  </body>
+</html>
